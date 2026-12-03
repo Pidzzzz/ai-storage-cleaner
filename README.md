@@ -1,6 +1,19 @@
 # AI Storage Cleaner
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6.svg)](#menjalankan)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB.svg)](https://tauri.app)
+
 Pembersih folder cache, log, dan temp milik tools AI coding (OpenCode, Antigravity) untuk Windows. Tampilannya file manager ber-tema kaca, tapi semua operasi file dikerjakan Rust.
+
+Dibuat karena folder cache tool AI bisa membengkak sampai puluhan GB tanpa terasa. Aplikasi ini memindai 31 target yang sudah diverifikasi, menampilkan ukurannya, lalu mengirim yang dipilih ke Recycle Bin — tidak ada hapus permanen.
+
+### Fitur
+
+- Scan 31 folder cache/log/temp OpenCode & Antigravity, plus jelajah seluruh drive.
+- Ukuran per folder, label aman/hati-hati/jangan, dan peringatan kalau aplikasinya sedang berjalan.
+- Hapus lewat Recycle Bin dengan konfirmasi; guard path berlapis di sisi Rust.
+- Tanpa jaringan, tanpa shell, semua aksi tercatat di `actions.log`.
 
 Acuan produk: `docs/PRD.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`. Hasil verifikasi path nyata: `docs/M1-paths.md`.
 
@@ -97,3 +110,11 @@ Edit `src-tauri/resources/rules.json` lalu build ulang. Field:
 | `processes` | nama proses (dengan `.exe`) yang menandakan app berjalan |
 
 Target yang path-nya tidak ada otomatis dibuang saat aplikasi dibuka.
+
+## Kontribusi
+
+Aturan folder, perbaikan guard, atau UI baru dipersilakan lewat issue/PR. Sebelum mengubah `guard.rs` atau `cleaner.rs`, baca `docs/ARCHITECTURE.md` karena di situ dijelaskan batas keamanan yang tidak boleh dilonggarkan.
+
+## Lisensi
+
+[MIT](LICENSE) © 2026 Pidzzzz. Bebas dipakai, diubah, dan didistribusikan dengan tetap menyertakan notice lisensi.
