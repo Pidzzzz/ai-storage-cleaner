@@ -6,27 +6,23 @@
 
 Pembersih folder cache, log, dan temp milik tools AI coding (OpenCode, Antigravity) untuk Windows. Tampilannya file manager ber-tema kaca, tapi semua operasi file dikerjakan Rust.
 
-Dibuat karena folder cache tool AI bisa membengkak sampai puluhan GB tanpa terasa. Aplikasi ini memindai 31 target yang sudah diverifikasi, menampilkan ukurannya, lalu mengirim yang dipilih ke Recycle Bin — tidak ada hapus permanen.
+Dibuat karena folder cache tool AI bisa membengkak sampai puluhan GB tanpa terasa.
 
-### Fitur
+## Kegunaan
 
-- Scan 31 folder cache/log/temp OpenCode & Antigravity, plus jelajah seluruh drive.
-- Ukuran per folder, label aman/hati-hati/jangan, dan peringatan kalau aplikasinya sedang berjalan.
-- Hapus lewat Recycle Bin dengan konfirmasi; guard path berlapis di sisi Rust.
-- Tanpa jaringan, tanpa shell, semua aksi tercatat di `actions.log`.
+Setiap sesi coding dengan OpenCode atau Antigravity meninggalkan cache, log, dan file temp di banyak folder tersembunyi (`~/.cache`, `%APPDATA%`, `%LOCALAPPDATA%`, folder state tool-nya). Tidak ada yang membersihkannya sendiri, dan menghapus manual lewat Explorer berisiko: salah folder bisa membuang konfigurasi atau riwayat sesi.
+
+Aplikasi ini menjawab satu pertanyaan: **folder apa yang boleh dibuang, dan berapa besar yang bisa dihemat?** Hasilnya bisa dilihat sebelum menghapus, dan yang dihapus selalu masuk Recycle Bin.
+
+- **Hemat disk tanpa cari-cari** — 31 target terverifikasi dibandingkan aturan per folder, bukan tebak-tebakan.
+- **Aman untuk pemula** — tiap folder diberi label Aman / Hati-hati / Jangan, dan peringatan kalau OpenCode/Antigravity sedang berjalan.
+- **Bisa dipakai untuk seluruh disk** — sidebar Disk menampilkan drive dan isi tingkat-1 beserta ukurannya, diurutkan dari yang terbesar.
+- **Sulit disalahgunakan** — frontend hanya boleh menghapus path yang dilaporkan scanner, guard Rust menolak path sistem/terlalu dangkal/symlink, dan semua aksi masuk `actions.log`.
+- **Tanpa jaringan dan tanpa shell** — seluruh kerja file ada di Rust lokal.
+
+Aturan folder bisa diubah sendiri lewat `src-tauri/resources/rules.json`, jadi tool AI baru cukup ditambah satu entri.
 
 Acuan produk: `docs/PRD.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`. Hasil verifikasi path nyata: `docs/M1-paths.md`.
-
-## Status
-
-| Tahap | Isi |
-|---|---|
-| M0 | Prototype HTML: `ai-storage-cleaner.html` (mock, bisa dibuka di browser) |
-| M1 | **Selesai** — 31 target terverifikasi, `src-tauri/resources/rules.json` |
-| M2 | **Selesai** — Tauri 2 + scanner Rust nyata |
-| M3 | **Selesai** — Recycle Bin, deteksi proses, guard path, log aksi |
-| M4 | Kaca native (Acrylic) — sekarang masih `backdrop-filter` CSS |
-| M5 | Beta |
 
 ## Menjalankan
 
@@ -38,16 +34,16 @@ npm run build    # installer .exe (NSIS)
 
 Hasil build:
 
-- `src-tauri/target/release/ai-storage-cleaner.exe` — aplikasi langsung (3,4 MB)
-- `src-tauri/target/release/bundle/nsis/AI Storage Cleaner_0.1.0_x64-setup.exe` — installer (1,3 MB)
+- `src-tauri/target/release/ai-storage-cleaner.exe` — aplikasi langsung
+- `src-tauri/target/release/bundle/nsis/AI Storage Cleaner_0.1.0_x64-setup.exe` — installer
 
-Butuh WebView2 Runtime (sudah ada di Windows 11) dan Rust toolchain 1.77+.
+Butuh WebView2 Runtime (sudah ada di Windows 10/11) dan Rust toolchain 1.77+.
 
 Jendela memakai title bar kustom (`decorations: false`): bar judul native Windows dimatikan supaya tidak ikut warna aksen sistem. Tombol tutup/perkecil/perbesar ada di tiga titik di kiri, dan bar atas bisa dipakai untuk menggeser jendela.
 
-### Build tanpa MSVC (kondisi mesin ini)
+### Build dengan toolchain GNU (opsional)
 
-MSVC C++ tools tidak terpasang dan tidak ada hak admin, jadi build memakai toolchain GNU + mingw portable:
+Kalau MSVC C++ tools tidak tersedia (atau tidak ada hak admin), build bisa memakai toolchain GNU + mingw portable:
 
 ```powershell
 $env:RUSTUP_TOOLCHAIN='stable-x86_64-pc-windows-gnu'
