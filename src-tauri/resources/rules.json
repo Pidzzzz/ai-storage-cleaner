@@ -1,0 +1,245 @@
+{
+  "version": "2026.12.1+win",
+  "verified": {
+    "date": "2026-12-02",
+    "os": "Windows 11 x64",
+    "note": "Path dan nama proses dicek langsung di mesin nyata. Target yang path-nya tidak ada dibuang saat pemuatan."
+  },
+  "apps": [
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "processes": ["OpenCode.exe", "opencode-cli.exe", "opencode-pty.exe"],
+      "targets": [
+        {
+          "id": "oc-cache",
+          "path": "{home}/.cache/opencode",
+          "level": "safe",
+          "note": "Unduhan CLI, model, cache npm, dan ekspor browser. Diunduh ulang otomatis.",
+          "children": 1
+        },
+        {
+          "id": "oc-log",
+          "path": "{home}/.local/share/opencode/log",
+          "level": "safe",
+          "note": "Log OpenCode. Aman dibuat ulang.",
+          "children": 0
+        },
+        {
+          "id": "oc-db",
+          "path": "{home}/.local/share/opencode/opencode.db",
+          "level": "careful",
+          "kind": "file",
+          "note": "Database sesi dan riwayat percakapan. Di mesin uji 1,7 GB. Hapus hanya saat OpenCode tertutup.",
+          "children": 0
+        },
+        {
+          "id": "oc-db-wal",
+          "path": "{home}/.local/share/opencode/opencode.db-wal",
+          "level": "careful",
+          "kind": "file",
+          "note": "Write-ahead log database sesi. Ikut tidak berguna bila opencode.db dihapus.",
+          "children": 0
+        },
+        {
+          "id": "oc-snapshot",
+          "path": "{home}/.local/share/opencode/snapshot",
+          "level": "careful",
+          "note": "Snapshot untuk undo perubahan file. Sesi lama tidak bisa di-revert.",
+          "children": 0
+        },
+        {
+          "id": "oc-tool-output",
+          "path": "{home}/.local/share/opencode/tool-output",
+          "level": "careful",
+          "note": "Keluaran tool yang disimpan untuk sesi. Riwayatnya tidak bisa dibuka lagi.",
+          "children": 0
+        },
+        {
+          "id": "oc-shell",
+          "path": "{home}/.local/share/opencode/shell",
+          "level": "careful",
+          "note": "Riwayat shell dan sesi PTY.",
+          "children": 0
+        },
+        {
+          "id": "oc-repos",
+          "path": "{home}/.local/share/opencode/repos",
+          "level": "careful",
+          "note": "Cache git yang dipakai snapshot. Snapshot lama ikut tidak bisa dipulihkan.",
+          "children": 0
+        },
+        {
+          "id": "oc-auth",
+          "path": "{home}/.local/share/opencode/auth.json",
+          "level": "keep",
+          "kind": "file",
+          "note": "Login dan kredensial provider. Jangan dihapus.",
+          "children": 0
+        },
+        {
+          "id": "oc-config",
+          "path": "{home}/.config/opencode",
+          "level": "keep",
+          "note": "Konfigurasi, agent, skills, dan node_modules plugin. Di mesin uji 90 MB.",
+          "children": 0
+        },
+        {
+          "id": "oc-app-cache",
+          "path": "{appdata}/ai.opencode.desktop/Cache",
+          "level": "safe",
+          "note": "Cache Chromium aplikasi desktop. Dibuat ulang otomatis.",
+          "children": 1
+        },
+        {
+          "id": "oc-app-code-cache",
+          "path": "{appdata}/ai.opencode.desktop/Code Cache",
+          "level": "safe",
+          "note": "Kode hasil kompilasi mesin JavaScript. Dibuat ulang otomatis.",
+          "children": 0
+        },
+        {
+          "id": "oc-app-gpu",
+          "path": "{appdata}/ai.opencode.desktop/GPUCache",
+          "level": "safe",
+          "note": "Cache GPU. Dibuat ulang otomatis.",
+          "children": 0
+        },
+        {
+          "id": "oc-app-shader",
+          "path": "{appdata}/ai.opencode.desktop/GrShaderCache",
+          "level": "safe",
+          "note": "Cache shader GPU. Dibuat ulang otomatis.",
+          "children": 0
+        },
+        {
+          "id": "oc-app-compile",
+          "path": "{appdata}/ai.opencode.desktop/compile-cache",
+          "level": "safe",
+          "note": "Cache kompilasi Bytecode. Dibuat ulang otomatis.",
+          "children": 0
+        },
+        {
+          "id": "oc-app-logs",
+          "path": "{appdata}/ai.opencode.desktop/logs",
+          "level": "safe",
+          "note": "Log aplikasi desktop.",
+          "children": 0
+        },
+        {
+          "id": "oc-app-cli",
+          "path": "{appdata}/ai.opencode.desktop/cli",
+          "level": "careful",
+          "note": "CLI yang dipakai aplikasi desktop, 266 MB di mesin uji. Bisa diunduh ulang, tapi jangan dihapus saat OpenCode berjalan.",
+          "children": 0
+        },
+        {
+          "id": "oc-app-partitions",
+          "path": "{appdata}/ai.opencode.desktop/Partitions",
+          "level": "careful",
+          "note": "Penyimpanan per tab browser, 227 MB di mesin uji. Login situs dan state halaman hilang.",
+          "children": 1
+        },
+        {
+          "id": "oc-app-drafts",
+          "path": "{appdata}/ai.opencode.desktop/drafts.sqlite",
+          "level": "careful",
+          "kind": "file",
+          "note": "Draf prompt yang belum terkirim.",
+          "children": 0
+        }
+      ]
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "processes": ["Antigravity.exe"],
+      "targets": [
+        {
+          "id": "ag-cache",
+          "path": "{appdata}/Antigravity/Cache",
+          "level": "safe",
+          "note": "Cache Chromium Antigravity. Dibuat ulang otomatis.",
+          "children": 1
+        },
+        {
+          "id": "ag-code-cache",
+          "path": "{appdata}/Antigravity/Code Cache",
+          "level": "safe",
+          "note": "Kode hasil kompilasi mesin JavaScript. Dibuat ulang otomatis.",
+          "children": 0
+        },
+        {
+          "id": "ag-gpu",
+          "path": "{appdata}/Antigravity/GPUCache",
+          "level": "safe",
+          "note": "Cache GPU. Dibuat ulang otomatis.",
+          "children": 0
+        },
+        {
+          "id": "ag-shader",
+          "path": "{appdata}/Antigravity/GrShaderCache",
+          "level": "safe",
+          "note": "Cache shader GPU. Dibuat ulang otomatis.",
+          "children": 0
+        },
+        {
+          "id": "ag-logs",
+          "path": "{appdata}/Antigravity/logs",
+          "level": "safe",
+          "note": "Log Antigravity.",
+          "children": 0
+        },
+        {
+          "id": "ag-partitions",
+          "path": "{appdata}/Antigravity/Partitions",
+          "level": "careful",
+          "note": "State browser per partisi: login situs dan tab yang terbuka.",
+          "children": 1
+        },
+        {
+          "id": "ag-conv",
+          "path": "{home}/.gemini/antigravity/conversations",
+          "level": "careful",
+          "note": "Riwayat percakapan agent. Tidak bisa dikembalikan setelah dihapus.",
+          "children": 0
+        },
+        {
+          "id": "ag-brain",
+          "path": "{home}/.gemini/antigravity/brain",
+          "level": "careful",
+          "note": "Memori dan catatan agent. Agent lupa konteks proyek.",
+          "children": 0
+        },
+        {
+          "id": "ag-cache-gemini",
+          "path": "{home}/.gemini/antigravity/cache",
+          "level": "safe",
+          "note": "Cache internal agent. Dibuat ulang otomatis.",
+          "children": 0
+        },
+        {
+          "id": "ag-crashes",
+          "path": "{home}/.gemini/antigravity/crashes",
+          "level": "safe",
+          "note": "Laporan crash lama.",
+          "children": 0
+        },
+        {
+          "id": "ag-builtin",
+          "path": "{home}/.gemini/antigravity/builtin",
+          "level": "keep",
+          "note": "Komponen bawaan Antigravity.",
+          "children": 0
+        },
+        {
+          "id": "ag-bin",
+          "path": "{home}/.gemini/antigravity/bin",
+          "level": "keep",
+          "note": "Binary agent Antigravity. Menghapusnya membuat tool tidak jalan sampai dipasang ulang.",
+          "children": 0
+        }
+      ]
+    }
+  ]
+}

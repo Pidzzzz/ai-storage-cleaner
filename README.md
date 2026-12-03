@@ -1,0 +1,99 @@
+# AI Storage Cleaner
+
+Pembersih folder cache, log, dan temp milik tools AI coding (OpenCode, Antigravity) untuk Windows. Tampilannya file manager ber-tema kaca, tapi semua operasi file dikerjakan Rust.
+
+Acuan produk: `docs/PRD.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`. Hasil verifikasi path nyata: `docs/M1-paths.md`.
+
+## Status
+
+| Tahap | Isi |
+|---|---|
+| M0 | Prototype HTML: `ai-storage-cleaner.html` (mock, bisa dibuka di browser) |
+| M1 | **Selesai** — 31 target terverifikasi, `src-tauri/resources/rules.json` |
+| M2 | **Selesai** — Tauri 2 + scanner Rust nyata |
+| M3 | **Selesai** — Recycle Bin, deteksi proses, guard path, log aksi |
+| M4 | Kaca native (Acrylic) — sekarang masih `backdrop-filter` CSS |
+| M5 | Beta |
+
+## Menjalankan
+
+```powershell
+npm install
+npm run dev      # jendela aplikasi + hot reload frontend
+npm run build    # installer .exe (NSIS)
+```
+
+Hasil build:
+
+- `src-tauri/target/release/ai-storage-cleaner.exe` — aplikasi langsung (3,4 MB)
+- `src-tauri/target/release/bundle/nsis/AI Storage Cleaner_0.1.0_x64-setup.exe` — installer (1,3 MB)
+
+Butuh WebView2 Runtime (sudah ada di Windows 11) dan Rust toolchain 1.77+.
+
+Jendela memakai title bar kustom (`decorations: false`): bar judul native Windows dimatikan supaya tidak ikut warna aksen sistem. Tombol tutup/perkecil/perbesar ada di tiga titik di kiri, dan bar atas bisa dipakai untuk menggeser jendela.
+
+### Build tanpa MSVC (kondisi mesin ini)
+
+MSVC C++ tools tidak terpasang dan tidak ada hak admin, jadi build memakai toolchain GNU + mingw portable:
+
+```powershell
+$env:RUSTUP_TOOLCHAIN='stable-x86_64-pc-windows-gnu'
+$env:PATH='D:\RE_Project\Temp\w64devkit\w64devkit\bin;' + $env:PATH
+npm run build
+```
+
+w64devkit 2.11 (GCC 16) tidak lagi menyertakan `libgcc_eh.a` padahal rustc masih memintanya. Solusinya: salin `libgcc.a` menjadi `libgcc_eh.a` di `lib\gcc\x86_64-w64-mingw32\16.2.0\`. Kalau nanti VS Build Tools (workload C++) terpasang, `npm run build` biasa sudah cukup dan toolchain GNU tidak perlu.
+
+## Struktur
+
+```
+src/                     frontend: index.html, app.js, style.css
+src-tauri/
+  resources/rules.json   daftar folder + label + nama proses
+  src/rules.rs           muat aturan, expand placeholder, buang path yang tidak ada
+  src/scanner.rs         ukur folder (jwalk, tanpa ikut symlink)
+  src/drives.rs          daftar drive + ukuran entri tingkat-1 (hanya baca)
+  src/guard.rs           pengaman terakhir sebelum hapus
+  src/cleaner.rs         pindahkan ke Recycle Bin + laporan per folder
+  src/procs.rs           deteksi OpenCode/Antigravity berjalan (sysinfo)
+  src/log.rs             catat aksi ke %LOCALAPPDATA%\AIStorageCleaner\actions.log
+docs/                    PRD, DESIGN, ARCHITECTURE, hasil M1
+ai-storage-cleaner.html  prototype lama (mock, untuk referensi desain)
+```
+
+## Jelajah disk
+
+Sidebar bagian **Disk** menampilkan semua drive terpasang (C:, D:, …) dengan isi
+tingkat-1 dan ukurannya, diurutkan dari yang terbesar. Pemindaian berjalan di
+thread sendiri dan bisa dibatalkan lewat tombol **Batal**.
+
+Setiap entri diberi label:
+
+- cocok dengan `rules.json` → memakai label aturan itu (Aman / Hati-hati / Jangan),
+- tidak dikenal → **Hati-hati**, sesuai prinsip "ragu berarti konservatif".
+
+Entri boleh dihapus ke Recycle Bin dengan konfirmasi, termasuk yang di luar daftar
+AI. Pengamannya berlapis: backend hanya menerima path yang benar-benar pernah
+dikirim scanner pada sesi itu (bukan path karangan frontend), `guard::check` tetap
+menolak path sistem dan path terlalu dangkal, dan semua aksi dicatat ke log.
+
+## Keamanan
+
+- Hanya path dari `rules.json` yang bisa disentuh; frontend mengirim **id**, bukan path.
+- `guard::check` menolak: level `keep`, `careful` saat aplikasinya berjalan, path yang berubah setelah canonicalize, symlink/junction, kedalaman < 3 segmen, folder home/Desktop/Documents/Downloads/AppData, dan `C:\Windows`/`C:\Program Files`.
+- Selalu ke Recycle Bin, tidak ada hapus permanen.
+- Tanpa akses jaringan, tanpa shell, tanpa fs dari frontend. CSP ketat.
+
+## Mengubah daftar folder
+
+Edit `src-tauri/resources/rules.json` lalu build ulang. Field:
+
+| Field | Arti |
+|---|---|
+| `path` | mendukung `{home}`, `{appdata}`, `{localappdata}`, `{config}` |
+| `level` | `safe`, `careful`, `keep` |
+| `kind` | `dir` (default) atau `file` |
+| `children` | 1 bila isi subfolder perlu bisa dibuka |
+| `processes` | nama proses (dengan `.exe`) yang menandakan app berjalan |
+
+Target yang path-nya tidak ada otomatis dibuang saat aplikasi dibuka.

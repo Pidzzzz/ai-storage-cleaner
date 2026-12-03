@@ -1,0 +1,577 @@
+﻿<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AI Storage Cleaner</title>
+<style>
+:root{
+  color-scheme: light;
+  --glass: rgba(255,255,255,.62);
+  --panel: rgba(255,255,255,.55);
+  --line: rgba(0,0,0,.09);
+  --text: #1c1c1e;
+  --sub: rgba(60,60,67,.65);
+  --hover: rgba(0,0,0,.05);
+  --sel: rgba(10,132,255,.16);
+  --accent: #0a84ff;
+  --safe: #1fa84a;
+  --care: #d98200;
+  --keep: #e0352b;
+  --safe-bg: rgba(31,168,74,.17);
+  --care-bg: rgba(217,130,0,.17);
+  --keep-bg: rgba(224,53,43,.17);
+  --shadow: 0 30px 80px rgba(0,0,0,.28);
+  --wall:
+    radial-gradient(circle at 18% 6%, #dfe9f7 0, transparent 55%),
+    radial-gradient(circle at 84% 94%, #f7e6d5 0, transparent 50%),
+    linear-gradient(160deg, #eef2f8, #dfe6f1);
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --glass: rgba(0,0,0,.62);
+  --panel: rgba(255,255,255,.07);
+  --line: rgba(255,255,255,.11);
+  --text: #f2f2f7;
+  --sub: rgba(235,235,245,.6);
+  --hover: rgba(255,255,255,.07);
+  --sel: rgba(10,132,255,.35);
+  --safe: #30d158;
+  --care: #ff9f0a;
+  --keep: #ff453a;
+  --safe-bg: rgba(48,209,88,.17);
+  --care-bg: rgba(255,159,10,.17);
+  --keep-bg: rgba(255,69,58,.17);
+  --shadow: 0 30px 80px rgba(0,0,0,.55);
+  --wall:
+    radial-gradient(circle at 18% 6%, #16131d 0, transparent 55%),
+    radial-gradient(circle at 84% 94%, #0c1719 0, transparent 50%),
+    #0a0a0d;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background:var(--wall);
+  background-attachment:fixed;
+  color:var(--text);
+  font:400 13.5px/1.45 -apple-system,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit}
+
+/* jendela: satu-satunya elemen ber-blur */
+.win{
+  position:relative;
+  width:min(980px,100%);
+  height:min(620px,calc(100vh - 48px));
+  display:flex;
+  flex-direction:column;
+  background:var(--glass);
+  backdrop-filter:blur(26px) saturate(170%);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+
+/* bar judul */
+.tbar{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-bottom:1px solid var(--line);flex:none}
+.dots{display:flex;gap:7px}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.dots i:nth-child(1){background:#ff5f57}
+.dots i:nth-child(2){background:#febc2e}
+.dots i:nth-child(3){background:#28c840}
+.tbar h1{margin:0 0 0 6px;font-size:12.5px;font-weight:600;color:var(--sub);letter-spacing:.1px}
+.icon{
+  margin-left:auto;width:26px;height:26px;display:grid;place-items:center;
+  border:0;border-radius:7px;background:transparent;cursor:pointer;font-size:15px;
+}
+.icon:hover{background:var(--hover)}
+
+/* isi */
+.body{display:grid;grid-template-columns:210px 1fr;flex:1;min-height:0}
+
+/* sidebar */
+.side{padding:12px 10px;border-right:1px solid var(--line);overflow-y:auto}
+.side p{margin:10px 8px 4px;font-size:11.5px;color:var(--sub);letter-spacing:.3px;text-transform:uppercase}
+.side p:first-child{margin-top:0}
+.nav{
+  width:100%;display:flex;align-items:center;gap:8px;
+  padding:7px 9px;border:0;border-radius:8px;background:transparent;
+  font-size:13px;cursor:pointer;text-align:left;
+}
+.nav:hover{background:var(--hover)}
+.nav[aria-pressed="true"]{background:var(--sel)}
+.nav .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.nav .cnt{margin-left:auto;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+
+/* konten */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.head{display:flex;align-items:baseline;gap:10px;padding:13px 16px 8px;flex:none}
+.head h2{margin:0;font-size:20px;font-weight:700}
+.head p{margin:0;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+
+.columns{
+  display:grid;grid-template-columns:26px 1fr 96px 96px 78px;gap:8px;
+  padding:0 18px 6px;font-size:12px;color:var(--sub);flex:none;
+}
+.columns .r{text-align:right}
+
+.list{list-style:none;margin:0;padding:0 8px 10px;overflow-y:auto;flex:1;min-height:0}
+.list::-webkit-scrollbar{width:8px}
+.list::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+.row{
+  display:grid;grid-template-columns:26px 1fr 96px 96px 78px;gap:8px;align-items:center;
+  height:44px;padding:0 10px;border-radius:9px;cursor:default;
+}
+.row:hover{background:var(--hover)}
+.row.cur{background:var(--sel)}
+.cb{width:15px;height:15px;margin:0;accent-color:var(--accent);cursor:pointer}
+.row.locked .cb{opacity:.3;cursor:not-allowed}
+.nm{display:flex;align-items:center;gap:7px;min-width:0}
+.ex{
+  flex:none;width:18px;height:18px;display:grid;place-items:center;
+  border:0;border-radius:5px;background:transparent;cursor:pointer;color:var(--sub);
+}
+.ex svg{transition:transform .15s ease}
+.ex[aria-expanded="true"] svg{transform:rotate(90deg)}
+.ex:disabled{opacity:0;cursor:default}
+.ex:hover:not(:disabled){background:var(--hover)}
+.fi{flex:none;color:var(--sub)}
+.nm .txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.nm .txt b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm .txt small{font-size:10.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.locked .nm b{color:var(--sub)}
+
+.pill{
+  justify-self:start;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;
+}
+.pill.safe{color:var(--safe);background:var(--safe-bg)}
+.pill.careful{color:var(--care);background:var(--care-bg)}
+.pill.keep{color:var(--keep);background:var(--keep-bg)}
+
+.bar{height:5px;border-radius:3px;background:var(--hover);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;opacity:.55}
+.bar i.safe{background:var(--safe)}
+.bar i.careful{background:var(--care)}
+.bar i.keep{background:var(--keep)}
+
+.sz{text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.sz.calc{color:var(--sub);font-style:italic;font-size:11.5px}
+
+.kids{list-style:none;margin:0;padding:0 0 2px}
+.kid{
+  display:grid;grid-template-columns:1fr 78px;gap:8px;align-items:center;
+  height:34px;padding:0 10px 0 44px;border-radius:8px;color:var(--sub);font-size:12.5px;
+}
+.kid:hover{background:var(--hover)}
+.kid .sz{font-size:12px}
+
+/* detail + footer */
+.detail{
+  flex:none;min-height:58px;padding:9px 16px;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center;gap:2px;
+}
+.detail .path{font:400 12px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.detail .note{margin:0;font-size:12.5px;color:var(--sub)}
+.detail .empty{font-size:12.5px;color:var(--sub)}
+
+.foot{
+  flex:none;display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);
+}
+.foot .sum{font-size:12.5px;color:var(--sub);margin-right:auto;font-variant-numeric:tabular-nums}
+.btn{
+  padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);
+  font-size:12.5px;cursor:pointer;
+}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+
+/* modal & toast: blur sendiri karena melayang */
+.modal-wrap{
+  position:fixed;inset:0;display:grid;place-items:center;padding:20px;
+  background:rgba(0,0,0,.22);
+}
+.modal{
+  width:min(420px,100%);padding:18px;
+  background:var(--glass);backdrop-filter:blur(26px) saturate(170%);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+}
+.modal h3{margin:0 0 6px;font-size:15px;font-weight:700}
+.modal p{margin:0 0 10px;font-size:12.5px;color:var(--sub)}
+.warn{
+  margin:0 0 12px;padding:9px 11px;border-radius:9px;
+  background:var(--care-bg);color:var(--care);font-size:12.5px;
+}
+.warn b{display:block;font-size:12px;margin-bottom:2px}
+.mact{display:flex;justify-content:flex-end;gap:8px}
+.toast{
+  position:absolute;left:50%;bottom:112px;transform:translateX(-50%);
+  padding:9px 16px;border-radius:999px;font-size:12.5px;
+  background:var(--glass);backdrop-filter:blur(26px) saturate(170%);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  animation:pop .25s ease;
+}
+@keyframes pop{from{opacity:0;transform:translate(-50%,8px)}}
+
+@media (max-width:720px){
+  body{padding:0}
+  .win{width:100%;height:100vh;border-radius:0;border:0}
+  .body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .side{display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .side p{display:none}
+  .nav{width:auto;flex:none;white-space:nowrap}
+  .head{padding:10px 12px 6px}
+  .head h2{font-size:17px}
+  .columns,.row{grid-template-columns:26px 1fr 96px 70px}
+  .columns>span:nth-child(4),.row>.bar{display:none}
+  .columns{padding:0 14px 6px}
+  .kid{grid-template-columns:1fr 70px}
+  .detail{padding:8px 12px}
+  .foot{flex-wrap:wrap}
+  .foot .sum{flex:1 0 100%;margin:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="win">
+  <header class="tbar">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>AI Storage Cleaner</h1>
+    <button class="icon" id="theme" aria-label="Ganti tema">&#9680;</button>
+  </header>
+
+  <div class="body">
+    <nav class="side" id="side" aria-label="Filter">
+      <p>Lokasi</p>
+      <button class="nav" data-filter="all" aria-pressed="true">Semua <span class="cnt"></span></button>
+      <button class="nav" data-filter="app:opencode" aria-pressed="false">OpenCode <span class="cnt"></span></button>
+      <button class="nav" data-filter="app:antigravity" aria-pressed="false">Antigravity <span class="cnt"></span></button>
+      <p>Label</p>
+      <button class="nav" data-filter="lvl:safe" aria-pressed="false"><span class="dot" style="background:var(--safe)"></span>Aman dihapus <span class="cnt"></span></button>
+      <button class="nav" data-filter="lvl:careful" aria-pressed="false"><span class="dot" style="background:var(--care)"></span>Hati-hati <span class="cnt"></span></button>
+      <button class="nav" data-filter="lvl:keep" aria-pressed="false"><span class="dot" style="background:var(--keep)"></span>Jangan dihapus <span class="cnt"></span></button>
+    </nav>
+
+    <section class="main">
+      <div class="head">
+        <h2 id="title">Semua folder</h2>
+        <p id="sum"></p>
+      </div>
+
+      <div class="columns" aria-hidden="true">
+        <span></span><span>Nama</span><span>Label</span><span>Ukuran rel.</span><span class="r">Ukuran</span>
+      </div>
+
+      <ul class="list" id="list" aria-label="Daftar folder"></ul>
+
+      <div class="detail" id="detail">
+        <p class="empty">Pilih folder untuk melihat path dan keterangannya.</p>
+      </div>
+
+      <footer class="foot">
+        <span class="sum" id="sel">Belum ada pilihan</span>
+        <button class="btn" id="rescan">Pindai ulang</button>
+        <button class="btn" id="selectSafe">Pilih yang aman</button>
+        <button class="btn primary" id="clean" disabled>Bersihkan</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+
+<div class="modal-wrap" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h3 id="mt"></h3>
+    <p>Folder dipindah ke Recycle Bin, jadi masih bisa dikembalikan kalau salah pilih.</p>
+    <div class="warn" id="mwarn" hidden></div>
+    <div class="mact">
+      <button class="btn" id="mcancel">Batal</button>
+      <button class="btn primary" id="mok">Pindahkan ke Recycle Bin</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const GB = 1024 ** 3, MB = 1024 ** 2;
+const LBL = { safe: 'Aman', careful: 'Hati-hati', keep: 'Jangan' };
+const APP = { opencode: 'OpenCode', antigravity: 'Antigravity' };
+
+/* Data contoh (mock) — diganti hasil pemindaian nyata di M2. */
+const DATA = [
+  { id:'oc-cache', app:'opencode', name:'cache', path:'~/.cache/opencode', level:'safe', mb:1800,
+    note:'Cache paket dan model. Diunduh ulang otomatis saat dibutuhkan.',
+    kids:[{name:'models',mb:1100},{name:'packages',mb:520},{name:'bun',mb:180}] },
+  { id:'oc-snapshot', app:'opencode', name:'snapshot', path:'~/.local/share/opencode/snapshot', level:'careful', mb:9100,
+    note:'Snapshot untuk undo. Jika dihapus, sesi lama tidak bisa di-revert.',
+    kids:[{name:'git',mb:8200},{name:'tmp',mb:700},{name:'meta',mb:200}] },
+  { id:'oc-storage', app:'opencode', name:'storage', path:'~/.local/share/opencode/storage', level:'careful', mb:3100,
+    note:'Riwayat sesi dan pesan. Login provider tetap aman, tapi percakapan lama hilang.' },
+  { id:'oc-state', app:'opencode', name:'state', path:'~/.local/state/opencode', level:'safe', mb:90,
+    note:'Log dan diagnostik OpenCode. Aman dibuat ulang.' },
+  { id:'oc-config', app:'opencode', name:'config', path:'~/.config/opencode', level:'keep', mb:12,
+    note:'Konfigurasi, agent, dan provider kamu. Jangan dihapus.' },
+
+  { id:'ag-cache', app:'antigravity', name:'Cache', path:'%APPDATA%\\Antigravity\\Cache', level:'safe', mb:5400,
+    note:'Cache Chromium milik Antigravity. Dibuat ulang otomatis.',
+    kids:[{name:'data_0',mb:4100},{name:'data_1',mb:1300}] },
+  { id:'ag-code', app:'antigravity', name:'Code Cache', path:'%APPDATA%\\Antigravity\\Code Cache', level:'safe', mb:1600,
+    note:'Kode hasil kompilasi mesin JavaScript. Dibuat ulang otomatis.',
+    kids:[{name:'js',mb:1200},{name:'wasm',mb:400}] },
+  { id:'ag-gpu', app:'antigravity', name:'GPUCache', path:'%APPDATA%\\Antigravity\\GPUCache', level:'safe', mb:640,
+    note:'Cache GPU. Dibuat ulang otomatis.' },
+  { id:'ag-rec', app:'antigravity', name:'browser_recordings', path:'%APPDATA%\\Antigravity\\browser_recordings', level:'careful', mb:15000,
+    note:'Rekaman browser agent. Setelah dihapus, rekaman sesi lama tidak bisa diputar lagi.',
+    kids:[{name:'sessions',mb:9800},{name:'tmp',mb:4100},{name:'index',mb:1100}] },
+  { id:'ag-brain', app:'antigravity', name:'brain', path:'%APPDATA%\\Antigravity\\brain', level:'careful', mb:1900,
+    note:'Memori dan catatan agent. Menghapusnya membuat agent lupa konteks proyek.' },
+  { id:'ag-ws', app:'antigravity', name:'workspaceStorage', path:'%APPDATA%\\Antigravity\\workspaceStorage', level:'careful', mb:2600,
+    note:'State per workspace: layout dan riwayat chat per proyek.' },
+  { id:'ag-global', app:'antigravity', name:'globalStorage', path:'%APPDATA%\\Antigravity\\globalStorage', level:'keep', mb:340,
+    note:'Login, ekstensi, dan preferensi global. Jangan dihapus.' },
+  { id:'ag-logs', app:'antigravity', name:'logs', path:'~/.gemini/antigravity/logs', level:'safe', mb:210,
+    note:'Log Antigravity. Aman dibuat ulang.' },
+];
+
+/* Demo F5: Antigravity sedang berjalan, jadi folder Hati-hati miliknya terkunci. */
+const running = new Set(['antigravity']);
+
+let checked = new Set();
+let open = new Set();
+let cur = null;
+let filter = 'all';
+
+const $ = (s) => document.querySelector(s);
+const listEl = $('#list');
+
+const fmt = (b) => {
+  if (!b) return '0 B';
+  if (b >= GB) { const g = b / GB; return (g < 10 ? g.toFixed(1) : Math.round(g)) + ' GB'; }
+  if (b >= MB) return Math.round(b / MB) + ' MB';
+  return Math.round(b / 1024) + ' KB';
+};
+const isLocked = (d) => d.level === 'keep' || (d.level === 'careful' && running.has(d.app));
+const appName = (d) => APP[d.app] + (running.has(d.app) ? ' · sedang berjalan' : '');
+const byId = (id) => DATA.find((d) => d.id === id);
+
+const match = (d) => {
+  const [kind, val] = filter.split(':');
+  if (!val) return true;
+  return kind === 'app' ? d.app === val : d.level === val;
+};
+const visible = () => DATA.filter(match).sort((a, b) => (b.size || 0) - (a.size || 0));
+
+const TITLES = {
+  'all': 'Semua folder',
+  'app:opencode': 'OpenCode',
+  'app:antigravity': 'Antigravity',
+  'lvl:safe': 'Aman dihapus',
+  'lvl:careful': 'Hati-hati',
+  'lvl:keep': 'Jangan dihapus',
+};
+
+function render() {
+  const rows = visible();
+  const max = Math.max(0, ...DATA.map((d) => d.size || 0));
+  const total = rows.reduce((s, d) => s + (d.size || 0), 0);
+
+  $('#title').textContent = TITLES[filter];
+  $('#sum').textContent = `${fmt(total)} di ${rows.length} folder`;
+
+  listEl.innerHTML = rows.map((d) => {
+    const locked = isLocked(d);
+    const pct = d.size && max ? Math.max(2, Math.round((d.size / max) * 100)) : 0;
+    const isOpen = open.has(d.id) && d.kids;
+    const kids = isOpen ? `<ul class="kids">${d.kids.map((k) =>
+      `<li class="kid"><span>${k.name}</span><span class="sz">${fmt(k.mb * MB)}</span></li>`).join('')}</ul>` : '';
+    return `<li>
+      <div class="row${cur === d.id ? ' cur' : ''}${locked ? ' locked' : ''}" data-id="${d.id}" tabindex="0">
+        <input class="cb" type="checkbox" aria-label="Pilih ${d.name}"${locked ? ' disabled' : ''}${checked.has(d.id) ? ' checked' : ''}>
+        <span class="nm">
+          <button class="ex" aria-expanded="${!!isOpen}" aria-label="Buka subfolder ${d.name}"${d.kids ? '' : ' disabled'}>
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <svg class="fi" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2c0-.7.6-1.2 1.2-1.2h3.1l1.4 1.6h6.1c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H2.7c-.6 0-1.2-.5-1.2-1.2z" fill="currentColor" opacity=".55"/></svg>
+          <span class="txt"><b>${d.name}</b><small>${appName(d)}</small></span>
+        </span>
+        <span class="pill ${d.level}">${LBL[d.level]}</span>
+        <span class="bar"><i class="${d.level}" style="width:${pct}%"></i></span>
+        <span class="sz${d.size ? '' : ' calc'}">${d.size ? fmt(d.size) : 'menghitung…'}</span>
+      </div>${kids}</li>`;
+  }).join('') || '<li class="kid" style="height:60px">Tidak ada folder di sini.</li>';
+
+  renderSide();
+  renderDetail();
+  renderFoot();
+}
+
+function renderSide() {
+  document.querySelectorAll('.nav').forEach((b) => {
+    const [kind, val] = b.dataset.filter.split(':');
+    const n = DATA.filter((d) => !val || (kind === 'app' ? d.app === val : d.level === val)).length;
+    b.querySelector('.cnt').textContent = n;
+    b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
+  });
+}
+
+function renderDetail() {
+  const d = cur && byId(cur);
+  const el = $('#detail');
+  if (!d) {
+    el.innerHTML = '<p class="empty">Pilih folder untuk melihat path dan keterangannya.</p>';
+    return;
+  }
+  const extra = isLocked(d)
+    ? (d.level === 'keep' ? 'Tidak bisa dihapus.' : `${APP[d.app]} sedang berjalan. Tutup aplikasinya lalu coba lagi.`)
+    : '';
+  el.innerHTML = `<span class="path">${d.path}</span>
+    <p class="note">${d.note}${extra ? ' ' + extra : ''}</p>`;
+}
+
+function renderFoot() {
+  const sel = DATA.filter((d) => checked.has(d.id));
+  const sum = sel.reduce((s, d) => s + (d.size || 0), 0);
+  $('#sel').textContent = sel.length ? `${fmt(sum)} dipilih · ${sel.length} folder` : 'Belum ada pilihan';
+  $('#clean').disabled = sel.length === 0;
+}
+
+/* aksi baris */
+listEl.addEventListener('click', (e) => {
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const d = byId(row.dataset.id);
+  if (!d) return;
+
+  if (e.target.closest('.cb')) {           /* checkbox hanya mencentang */
+    if (e.target.checked) checked.add(d.id); else checked.delete(d.id);
+    renderFoot();
+    return;
+  }
+  if (e.target.closest('.ex')) {           /* panah hanya membuka subfolder */
+    if (!d.kids) return;
+    open.has(d.id) ? open.delete(d.id) : open.add(d.id);
+    render();
+    return;
+  }
+  cur = d.id;                              /* klik lain memilih baris */
+  render();
+});
+
+listEl.addEventListener('keydown', (e) => {
+  const row = e.target.closest('.row');
+  if (!row || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  cur = row.dataset.id;
+  render();
+});
+
+$('#side').addEventListener('click', (e) => {
+  const b = e.target.closest('.nav');
+  if (!b) return;
+  filter = b.dataset.filter;
+  cur = null;
+  render();
+});
+
+/* pemindaian bertahap */
+function scan() {
+  DATA.forEach((d) => { d.size = null; });
+  checked.clear(); open.clear(); cur = null;
+  render();
+  DATA.forEach((d, i) => setTimeout(() => {
+    d.size = d.mb * MB;
+    render();
+  }, 140 + i * 90));
+}
+
+/* pembersihan */
+let pending = [];
+
+$('#clean').addEventListener('click', () => {
+  pending = DATA.filter((d) => checked.has(d.id) && !isLocked(d));
+  if (!pending.length) return;
+  const sum = pending.reduce((s, d) => s + (d.size || 0), 0);
+  $('#mt').textContent = `Hapus ${pending.length} folder (${fmt(sum)})?`;
+
+  const careful = pending.filter((d) => d.level === 'careful');
+  const warn = $('#mwarn');
+  warn.hidden = careful.length === 0;
+  if (careful.length) {
+    warn.innerHTML = `<b>Ada ${careful.length} folder Hati-hati</b>${careful.map((d) => d.name).join(', ')} — isinya riwayat atau data kerja, bukan cache.`;
+  }
+  $('#modal').hidden = false;
+  $('#mcancel').focus();
+});
+
+$('#mcancel').addEventListener('click', () => { $('#modal').hidden = true; });
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').hidden = true; });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('#modal').hidden = true;
+});
+
+$('#mok').addEventListener('click', () => {
+  const freed = pending.reduce((s, d) => s + (d.size || 0), 0);
+  pending.forEach((d) => {
+    const i = DATA.indexOf(d);
+    if (i > -1) DATA.splice(i, 1);
+    checked.delete(d.id); open.delete(d.id);
+    if (cur === d.id) cur = null;
+  });
+  pending = [];
+  $('#modal').hidden = true;
+  render();
+  toast(`${fmt(freed)} dibebaskan`);
+});
+
+/* tombol lain */
+$('#selectSafe').addEventListener('click', () => {
+  DATA.filter(match).forEach((d) => {
+    if (d.level === 'safe' && !isLocked(d)) checked.add(d.id);
+  });
+  renderFoot();
+});
+
+$('#rescan').addEventListener('click', scan);
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+}
+
+/* tema */
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const root = document.documentElement;
+root.dataset.theme = mq.matches ? 'dark' : 'light';
+mq.addEventListener('change', (e) => {
+  if (!root.dataset.manual) root.dataset.theme = e.matches ? 'dark' : 'light';
+});
+$('#theme').addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.manual = '1';
+});
+
+scan();
+</script>
+</body>
+</html>

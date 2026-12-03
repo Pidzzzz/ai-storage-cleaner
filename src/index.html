@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Storage Cleaner</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="win">
+  <header class="tbar" data-tauri-drag-region>
+    <div class="dots">
+      <button class="dot close" id="win-close" title="Tutup" aria-label="Tutup jendela"></button>
+      <button class="dot min" id="win-min" title="Perkecil" aria-label="Perkecil jendela"></button>
+      <button class="dot max" id="win-max" title="Perbesar" aria-label="Perbesar jendela"></button>
+    </div>
+    <h1 data-tauri-drag-region>AI Storage Cleaner</h1>
+    <button class="icon" id="theme" aria-label="Ganti tema">&#9680;</button>
+  </header>
+
+  <div class="body">
+    <nav class="side" id="side" aria-label="Filter">
+      <p>Lokasi</p>
+      <button class="nav" data-filter="all" aria-pressed="true">Semua <span class="cnt"></span></button>
+      <button class="nav" data-filter="app:opencode" aria-pressed="false">OpenCode <span class="cnt"></span></button>
+      <button class="nav" data-filter="app:antigravity" aria-pressed="false">Antigravity <span class="cnt"></span></button>
+      <p>Label</p>
+      <button class="nav" data-filter="lvl:safe" aria-pressed="false"><span class="dot" style="background:var(--safe)"></span>Aman dihapus <span class="cnt"></span></button>
+      <button class="nav" data-filter="lvl:careful" aria-pressed="false"><span class="dot" style="background:var(--care)"></span>Hati-hati <span class="cnt"></span></button>
+      <button class="nav" data-filter="lvl:keep" aria-pressed="false"><span class="dot" style="background:var(--keep)"></span>Jangan dihapus <span class="cnt"></span></button>
+      <p>Disk</p>
+      <div id="driveNav"></div>
+    </nav>
+
+    <section class="main">
+      <div class="head">
+        <h2 id="title">Semua folder</h2>
+        <p id="sum"></p>
+      </div>
+
+      <div class="columns" aria-hidden="true">
+        <span></span><span>Nama</span><span>Label</span><span>Ukuran rel.</span><span class="r">Ukuran</span>
+      </div>
+
+      <ul class="list" id="list" aria-label="Daftar folder"></ul>
+
+      <div class="detail" id="detail">
+        <p class="empty">Pilih folder untuk melihat path dan keterangannya.</p>
+      </div>
+
+      <footer class="foot">
+        <span class="sum" id="sel">Belum ada pilihan</span>
+        <button class="btn" id="cancel" hidden>Batal</button>
+        <button class="btn" id="rescan">Pindai ulang</button>
+        <button class="btn" id="selectSafe">Pilih yang aman</button>
+        <button class="btn primary" id="clean" disabled>Bersihkan</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+
+<div class="modal-wrap" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h3 id="mt"></h3>
+    <p>Folder dipindah ke Recycle Bin, jadi masih bisa dikembalikan kalau salah pilih.</p>
+    <div class="warn" id="mwarn" hidden></div>
+    <div class="mact">
+      <button class="btn" id="mcancel">Batal</button>
+      <button class="btn primary" id="mok">Pindahkan ke Recycle Bin</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
